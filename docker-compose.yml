@@ -1,0 +1,19 @@
+services:
+  medina:
+    build: .
+    image: medina:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - medina-data:/data
+    environment:
+      # Optional: require "Authorization: Bearer <key>" on every API call.
+      MEDINA_API_KEY: ${MEDINA_API_KEY:-}
+      # Optional: any OpenAI-compatible chat endpoint for /ask (DeepSeek, Qwen, OpenAI, Ollama...).
+      MEDINA_LLM_BASE_URL: ${MEDINA_LLM_BASE_URL:-}
+      MEDINA_LLM_API_KEY: ${MEDINA_LLM_API_KEY:-}
+      MEDINA_LLM_MODEL: ${MEDINA_LLM_MODEL:-}
+    restart: unless-stopped
+
+volumes:
+  medina-data:

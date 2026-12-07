@@ -1,0 +1,134 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "medina-search"
+dynamic = ["version"]
+description = "A hybrid search engine built from first principles: BM25 + HNSW + rank fusion, with a durable store, a REST API, RAG and an evaluation harness."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Yassine Ibrahimi" }]
+keywords = [
+  "search-engine",
+  "information-retrieval",
+  "bm25",
+  "hnsw",
+  "vector-search",
+  "hybrid-search",
+  "rag",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Text Processing :: Indexing",
+  "Typing :: Typed",
+]
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "snowballstemmer>=2.2",
+  "fastapi>=0.110",
+  "uvicorn>=0.27",
+  "pydantic>=2.5",
+  "httpx>=0.27",
+  "typer>=0.12",
+  "rich>=13.0",
+]
+
+[project.optional-dependencies]
+transformers = ["sentence-transformers>=3.0"]
+bench = ["faiss-cpu>=1.8", "matplotlib>=3.8"]
+dev = [
+  "pytest>=8.0",
+  "pytest-cov>=5.0",
+  "hypothesis>=6.100",
+  "ruff>=0.17,<0.18",   # pinned so formatter and lint rules only change on purpose
+  "mypy>=2.4,<2.5",
+  "pytrec-eval-terrier>=0.5.6; sys_platform != 'win32'",
+]
+
+[project.scripts]
+medina = "medina.cli:main"
+
+[project.urls]
+Repository = "https://github.com/yassineibrahimi/medina"
+Documentation = "https://github.com/yassineibrahimi/medina/tree/main/docs"
+
+[tool.hatch.version]
+path = "src/medina/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/medina"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
+
+# ---------------------------------------------------------------- tooling ---
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["benchmarks/results"]
+
+[tool.ruff.lint]
+select = [
+  "E", "W", "F",   # pycodestyle, pyflakes
+  "I",             # isort
+  "B",             # bugbear
+  "UP",            # pyupgrade
+  "N",             # pep8-naming
+  "SIM",           # simplify
+  "C4",            # comprehensions
+  "RUF",           # ruff-specific
+  "NPY",           # numpy
+  "PT",            # pytest style
+  "PL",            # pylint
+]
+ignore = [
+  "RUF001", "RUF002", "RUF003",  # Arabic, CJK and typographic characters are intentional
+  "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR2004",
+  "PLW2901",
+  "PLC0415",  # lazy imports keep optional dependencies optional
+  "PLR0917",  # keyword-only public APIs; internal helpers may take several positionals
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004", "N802", "N806", "PT011", "PT018"]
+"src/medina/stopwords.py" = ["SIM905"]
+"benchmarks/**" = ["N806", "T201"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_unreachable = true
+pretty = true
+files = ["src/medina"]
+
+[[tool.mypy.overrides]]
+module = ["snowballstemmer.*", "scipy.*", "faiss.*", "sentence_transformers.*", "pytrec_eval.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+markers = ["slow: tests that take more than a few seconds"]
+
+[tool.coverage.run]
+source = ["medina"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "@overload", "\\.\\.\\."]
