@@ -1,0 +1,95 @@
+{
+  "dataset": "scifact",
+  "split": "test",
+  "documents": 5183,
+  "queries": 300,
+  "index_seconds": 8.24,
+  "config": {
+    "language": "en",
+    "stem": true,
+    "remove_stopwords": true,
+    "k1": 1.2,
+    "b": 0.75,
+    "metric": "cosine",
+    "vector_index": "flat",
+    "hnsw_m": 16,
+    "hnsw_ef_construction": 200,
+    "hnsw_ef_search": 64,
+    "hnsw_seed": 42,
+    "hnsw_build_threshold": 50000,
+    "exact_search_threshold": 20000,
+    "embedder": {
+      "type": "lsa",
+      "dim": 256,
+      "language": "en"
+    }
+  },
+  "results": [
+    {
+      "label": "BM25",
+      "mode": "lexical",
+      "options": {},
+      "metrics": {
+        "ndcg@10": 0.6857050960754909,
+        "recall@10": 0.8135,
+        "recall@100": 0.9208888888888889,
+        "mrr@10": 0.6508703703703703,
+        "map@10": 0.6388280423280425,
+        "precision@10": 0.0900000000000003
+      },
+      "queries_per_second": 2825.551549311524
+    },
+    {
+      "label": "Dense (LSA)",
+      "mode": "vector",
+      "options": {},
+      "metrics": {
+        "ndcg@10": 0.5145470914325083,
+        "recall@10": 0.6657222222222221,
+        "recall@100": 0.88,
+        "mrr@10": 0.4736362433862433,
+        "map@10": 0.46027678571428576,
+        "precision@10": 0.07533333333333346
+      },
+      "queries_per_second": 1900.3598749497057
+    },
+    {
+      "label": "Hybrid (RRF)",
+      "mode": "hybrid",
+      "options": {
+        "fusion": "rrf"
+      },
+      "metrics": {
+        "ndcg@10": 0.6031283167730213,
+        "recall@10": 0.7729444444444444,
+        "recall@100": 0.9383333333333334,
+        "mrr@10": 0.5581256613756613,
+        "map@10": 0.5434351851851851,
+        "precision@10": 0.08600000000000026
+      },
+      "queries_per_second": 1333.4968615338673
+    },
+    {
+      "label": "Hybrid (convex, α=0.5)",
+      "mode": "hybrid",
+      "options": {
+        "fusion": "convex"
+      },
+      "metrics": {
+        "ndcg@10": 0.6606009012842271,
+        "recall@10": 0.8087777777777777,
+        "recall@100": 0.935,
+        "mrr@10": 0.6198862433862434,
+        "map@10": 0.6064895502645504,
+        "precision@10": 0.09000000000000032
+      },
+      "queries_per_second": 1289.859401843645
+    }
+  ],
+  "environment": {
+    "medina": "0.1.0",
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+    "processor": "x86_64"
+  }
+}
